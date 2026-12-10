@@ -99,14 +99,16 @@ const Sidebar: React.FC<SidebarProps> = ({
     'theft-control'
   ];
 
-  // ✅ Lo que Operador CECOM SÍ debe ver (mismos accesos de Directiva + Personal, Soporte y Protección CCTV)
+  // ✅ Lo que Operador CECOM SÍ debe ver (mismos accesos de Directiva + Asistente IA, Equipos Técnicos, Personal, Soporte y Protección CCTV)
   const OPERADOR_CECOM_ALLOWED: ViewName[] = [
     'dashboard',
+    'ai-assistant',
     'visit-log',
     'monthly-summary',
     'pharmacy-list',
     'case-management',
     'theft-control',
+    'technical-inventory',
     'staff-directory',
     'support-directory',
     'cctv-inventory'

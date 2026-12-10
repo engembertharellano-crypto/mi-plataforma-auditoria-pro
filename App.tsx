@@ -203,8 +203,19 @@ const App: React.FC = () => {
     return userData.pharmacies.filter(p => p.zone === currentUser?.zone);
   }, [userData.pharmacies, currentUser, isBoss, isTravelMode]);
 
-  // Tablas en las que Operador CECOM sí puede escribir (registro de eventos de hurto)
-  const CECOM_WRITABLE_TABLES = ['theft_records', 'cctv_records'];
+  const isOperadorCecom = useMemo(() => {
+    return (currentUser?.role || '').trim().toLowerCase() === 'operador cecom';
+  }, [currentUser]);
+
+  // Tablas en las que Operador CECOM sí puede escribir
+  const CECOM_WRITABLE_TABLES = [
+    'theft_records',
+    'cctv_records',
+    'staff',
+    'technical_inventory',
+    'schedule',
+    'pending_tasks'
+  ];
 
   const checkPermission = (table?: string) => {
     const role = (currentUser?.role || '').trim().toLowerCase();
@@ -706,7 +717,7 @@ const App: React.FC = () => {
           />
         )}
 
-        {currentView === 'ai-assistant' && !isReadOnly && (
+        {currentView === 'ai-assistant' && (!isReadOnly || isOperadorCecom) && (
           <AIAssistant
             pharmacies={userData.pharmacies}
             audits={userData.audits}
@@ -717,13 +728,13 @@ const App: React.FC = () => {
             schedule={userData.schedule}
             dailyBriefing={userData.dailyBriefing}
             onSaveSchedule={async (s) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('schedule')) return;
               setUserData(prev => ({ ...prev, schedule: s }));
               if (s.length > 0) await saveToCloud('schedule', s[0].id, s[0]);
             }}
             onSaveBriefing={(b) => setUserData(prev => ({ ...prev, dailyBriefing: b }))}
             onAddPending={async (p) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('pending_tasks')) return;
               setUserData(prev => ({ ...prev, pendingRecords: [p, ...prev.pendingRecords] }));
               await saveToCloud('pending_tasks', p.id, p);
             }}
@@ -920,13 +931,13 @@ const App: React.FC = () => {
           />
         )}
 
-        {currentView === 'technical-inventory' && !isReadOnly && (
+        {currentView === 'technical-inventory' && (!isReadOnly || isOperadorCecom) && (
           <TechnicalInventory
             pharmacies={userData.pharmacies}
             items={userData.technicalInventory}
             currentUser={currentUser}
             onAddItem={async (item) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('technical_inventory')) return;
               setUserData(prev => ({
                 ...prev,
                 technicalInventory: [item, ...prev.technicalInventory]
@@ -934,7 +945,7 @@ const App: React.FC = () => {
               await saveToCloud('technical_inventory', item.id, item);
             }}
             onUpdateItem={async (item) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('technical_inventory')) return;
               setUserData(prev => ({
                 ...prev,
                 technicalInventory: prev.technicalInventory.map(x => x.id === item.id ? item : x)
@@ -942,7 +953,7 @@ const App: React.FC = () => {
               await saveToCloud('technical_inventory', item.id, item);
             }}
             onDeleteItem={async (id) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('technical_inventory')) return;
               setUserData(prev => ({
                 ...prev,
                 technicalInventory: prev.technicalInventory.filter(x => x.id !== id)
@@ -1120,17 +1131,17 @@ const App: React.FC = () => {
             pharmacies={visiblePharmacies}
             staffRecords={userData.staffRecords}
             onAddStaff={async (s) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('staff')) return;
               setUserData(prev => ({ ...prev, staffRecords: [s, ...prev.staffRecords] }));
               await saveToCloud('staff', s.id, s);
             }}
             onDeleteStaff={async (id) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('staff')) return;
               setUserData(prev => ({ ...prev, staffRecords: prev.staffRecords.filter(x => x.id !== id) }));
               await deleteFromCloud('staff', id);
             }}
             onEditStaff={async (s) => {
-              if (!checkPermission()) return;
+              if (!checkPermission('staff')) return;
               setUserData(prev => ({ ...prev, staffRecords: prev.staffRecords.map(x => x.id === s.id ? s : x) }));
               await saveToCloud('staff', s.id, s);
             }}

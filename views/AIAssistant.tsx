@@ -108,7 +108,14 @@ const AIAssistant: React.FC<AIAssistantProps> = ({
   const todayISO = getLocalDateISO();
 
   const isGlobalRole = useMemo(() => {
-    return ['Gerente de seguridad', 'Lider de investigaciones', 'Super Usuario', 'Gerente Corporativo de Seguridad'].includes(currentUser.role);
+    const role = (currentUser.role || '').trim().toLowerCase();
+    return [
+      'gerente de seguridad',
+      'lider de investigaciones',
+      'super usuario',
+      'gerente corporativo de seguridad',
+      'operador cecom'
+    ].includes(role);
   }, [currentUser]);
 
   // INTEGRACIÓN CRÍTICA: Combinamos Agenda + Pendientes con Fecha
